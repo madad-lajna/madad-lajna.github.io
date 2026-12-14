@@ -1,20 +1,533 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مَدَد · اختبار الاتصال</title>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تطبيق مدد</title>
+<meta name="claude:search" content="نموذج عامل لتطبيق هاتف يدير مدارس تحفيظ القرآن الكريم من المنخرط إلى الإقليم. لكل دور شاشاته: حصيلة الأسبوع، وإجازة المحفّظ، والحضور وسلّم الغياب، وورقة المدرسة، وبطاقة الشهر بالنجوم والإشارة، وملفات الجاهزية، والترتيب. تصميم أخضر وذهبي بخط كوفي، وبيانات تجريبية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Noto+Kufi+Arabic:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0F3A2A;font:16px/1.7 "Noto Kufi Arabic",Tahoma,sans-serif;color:#16211B}
-.c{background:#fff;border-radius:22px;padding:28px 24px;max-width:360px;width:88%;text-align:center}
-h1{font:700 48px/1 Amiri,serif;color:#C9A227;margin:0 0 6px}
-#s{font-size:18px;font-weight:700;margin:18px 0 6px}.ok{color:#2E8B57}.no{color:#C4473A}
-small{color:#5B6A62}
-</style></head><body>
-<div class="c"><h1>مَدَد</h1><small>اختبار الاتصال بقاعدة اللجنة</small><p id="s">جارٍ الاتصال…</p><small id="d"></small></div>
+:root{color-scheme:light dark;--g:light-dark(#1F5E45,#7CC39C);--gd:#0F3A2A;--gold:#C9A227;--gl:light-dark(#F7EFD6,#2B2616);--bg:light-dark(#EEF3F0,#0A120E);--card:light-dark(#fff,#141F1A);--ink:light-dark(#16211B,#E6EEE9);--mut:light-dark(#5B6A62,#93A39A);--line:light-dark(#DFE7E2,#24332B);--tint:light-dark(#E6F1EB,#18291F);--r:#C4473A;--y:#D49A12;--gr:#2E8B57}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Kufi Arabic",Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.25}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+@media(min-width:560px){body{background:light-dark(#DCE6E0,#050906)}#app{box-shadow:0 0 40px #0002}}
+header{background:var(--gd);color:#fff;padding:14px 16px 18px;position:sticky;top:0;z-index:5}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font:700 30px/1 Amiri,serif;color:var(--gold)}
+.logo small{font:600 12px "Noto Kufi Arabic";color:#CFE3D8;margin-inline-start:8px}
+.who{display:flex;align-items:center;gap:8px;background:#ffffff14;border:1px solid #ffffff26;border-radius:99px;padding:6px 12px 6px 8px;cursor:pointer;min-height:44px}
+.who i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
+.who b{font-size:13px;display:block;line-height:1.2}.who span{font-size:11px;color:#BFD6C9}
+.wk{margin-top:10px;font-size:12px;color:#BFD6C9;display:flex;justify-content:space-between}
+main{flex:1;padding:14px 14px 96px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut);min-height:52px;cursor:pointer;border-radius:12px}
+nav button.on{color:var(--g);font-weight:700;background:var(--tint)}
+nav svg{width:22px;height:22px}
+.c{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;border:1px solid var(--line)}
+.c h3{font-size:15px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mut{color:var(--mut);font-size:13px}.sm{font-size:12px}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}
+.btn{background:var(--g);color:light-dark(#fff,#0A120E);border:0;border-radius:14px;padding:12px 16px;font-weight:700;min-height:46px;cursor:pointer;width:100%}
+.btn.gold{background:var(--gold);color:#1d1606}.btn.ghost{background:var(--tint);color:var(--g)}
+.btn.sm{width:auto;min-height:38px;padding:6px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--tint);color:var(--g);white-space:nowrap}
+.pill.r{background:#C4473A22;color:var(--r)}.pill.y{background:#D49A1224;color:light-dark(#9A6E00,#E8B640)}.pill.g{background:#2E8B5722;color:var(--gr)}.pill.n{background:var(--line);color:var(--mut)}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
+.st{color:var(--gold);letter-spacing:1px;font-size:15px}.st .o{color:var(--line)}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.li:first-of-type{border-top:0}
+.av{width:36px;height:36px;border-radius:50%;background:var(--tint);color:var(--g);display:grid;place-items:center;font-weight:800;flex:none;font-size:14px}
+.grow{flex:1}
+.step{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.step button{width:40px;height:40px;border:0;background:var(--tint);color:var(--g);font-size:20px;font-weight:800;cursor:pointer}
+.step b{min-width:38px;text-align:center;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.li .chips{flex-basis:100%;padding-inline-start:46px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 10px;font-size:13px;cursor:pointer;min-height:40px}
+.chip.on{background:var(--g);border-color:var(--g);color:light-dark(#fff,#0A120E);font-weight:700}
+.chip.r.on{background:var(--r);border-color:var(--r);color:#fff}.chip.y.on{background:var(--y);border-color:var(--y);color:#1d1606}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--g)}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi div{background:var(--tint);border-radius:14px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:22px;color:var(--g);line-height:1.2}.kpi span{font-size:11px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font-weight:700;color:var(--mut);text-align:start;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
+label.f{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input.t,select.t,textarea.t{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:16px}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer;font-size:14px}
+.ck input{width:22px;height:22px;accent-color:var(--g);flex:none;margin-top:2px}
+.note{background:var(--gl);border-radius:14px;padding:12px 14px;font-size:13px;margin-bottom:12px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--gd);color:#fff;padding:10px 18px;border-radius:14px;font-size:14px;z-index:20;box-shadow:0 6px 24px #0004;max-width:90%;text-align:center}
+.sheet{position:fixed;inset:0;background:#0008;z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.rl{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;cursor:pointer;border:1px solid var(--line);margin-bottom:8px;width:100%;background:none;text-align:start}
+.rl.on{border-color:var(--g);background:var(--tint)}
+.rl i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;flex:none}
+.hero{background:linear-gradient(160deg,var(--gd),#1F5E45);color:#fff;border:0}
+.hero .mut{color:#C3D9CC}
+svg{direction:ltr}
+.trail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.trail div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;border:2px dashed var(--line);color:var(--mut)}
+.trail .ok{background:var(--gold);border:0;color:#1d1606}.trail .now{border:2px solid var(--g);color:var(--g)}
+.wbars{display:flex;align-items:flex-end;gap:4px;height:90px}
+.wbars div{flex:1;background:var(--g);border-radius:5px 5px 2px 2px;position:relative}
+.wbars div.it{background:var(--gold)}.wbars div.z{background:var(--line)}
+.seg{display:flex;background:var(--tint);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:7px;font-size:13px;cursor:pointer;min-height:38px;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--g);font-weight:700}
+.flow{display:flex;gap:4px;margin:8px 0}
+.flow span{flex:1;height:6px;border-radius:9px;background:var(--line)}.flow span.on{background:var(--g)}
+.demo{font-size:11px;color:var(--mut);text-align:center;margin:4px 0 12px}
+</style>
+<style>
+.code{font:800 22px/1 "Noto Kufi Arabic",monospace;letter-spacing:3px;direction:ltr;display:inline-block;background:var(--gl);padding:8px 12px;border-radius:10px}
+details.c summary{cursor:pointer;font-weight:700;list-style:none}details.c summary::-webkit-details-marker{display:none}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--gd)}
+.login>div{width:100%;max-width:380px;background:var(--card);border-radius:22px;padding:24px;text-align:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.spin{opacity:.6;pointer-events:none}
+.who{max-width:64%}.who>span{overflow:hidden}@media(max-width:430px){.logo small{display:none}}.who span span,.who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<div id="app"><header><div class="hrow"><div class="logo">مَدَد<small>مدارس الحفظ</small></div></div></header><main><div class="c">جارٍ التحميل…</div></main></div>
 <script>
-const URL_API='https://script.google.com/macros/s/AKfycbxTyE3U2s4KqW5tN6kP4dna6NO7GB7ingtSe4XCvTKi3Z_9u6VYLRrgLdlMXndGZQvb7w/exec';
-const s=document.getElementById('s'),d=document.getElementById('d'),t0=Date.now();
-fetch(URL_API,{method:'POST',body:JSON.stringify({a:'ping'})}).then(r=>r.json()).then(j=>{
- if(j&&j.ok){s.textContent='تمّ الاتصال بمدد، بارك الله فيك';s.className='ok';d.textContent='في '+((Date.now()-t0)/1000).toFixed(1)+' ثانية'}
- else throw new Error('رد غير متوقع')
-}).catch(e=>{s.textContent='تعذّر الاتصال';s.className='no';d.textContent=String(e.message||e)});
-</script></body></html>
+{
+// ═══════════ أدوات
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const [y,m,d]=String(s||'').slice(0,10).split('-').map(Number);return new Date(y||2026,(m||1)-1,d||1)};
+const ymOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const MN=['يناير','فبراير','مارس','أبريل','ماي','يونيو','يوليوز','غشت','شتنبر','أكتوبر','نونبر','دجنبر'];
+const DAYS=['الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'];
+const fmt=d=>d.getDate()+' '+MN[d.getMonth()];
+const fmtYM=ym=>MN[+ym.slice(5,7)-1];
+const num=x=>Number(x)||0;
+const lst=s=>String(s??'').split(',').filter(x=>x!=='').map(Number);
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+const P=x=>Math.round(x*100);
+const goalH=a=>260*a/(40+a);
+const lvl=a=>a<=3?'مبتدئ':a<=5?'متقدم':'مجتهد';
+const GR={m:'متقن',j:'جيد',r:'يحتاج مراجعة',t:'متعثّر'};
+const ATT={P:'حاضر',L:'متأخر',E:'بعذر',A:'غائب'};
+const SIGT={g:'أخضر',y:'أصفر',r:'أحمر',n:'بلا لون'};
+const SIGC={g:'var(--gr)',y:'var(--y)',r:'var(--r)',n:'var(--mut)'};
+const ACT={g:'شكر قصير، وسؤال: هل تتبنّى مدرسة توأمًا؟',y:'اتصال ودّي يُصغي إلى المدرسة، وينتهي باتفاق صغير وموعد قادم',r:'زيارة نحو ساعتين يوم المدرسة، وبطاقة الصحة، وتجربة الشهر',n:'شهر تدرّب، أو لم تصل البطاقة بعد'};
+const starR=w=>w<.6?1:w<.7?2:w<.8?3:w<.9?4:5;
+const STEP=['—','جلسة أخوية مع المحفّظ والمشرف، وتنبيه في العقد','تنبيه ثانٍ مكتوب، ويعوّض مع رفيقه','يتوقّف انتسابه إلى أول المرحلة التالية، وبابه مفتوح'];
+const RN={m:'المنخرط',h:'المحفّظ',f:'مسؤول المتابعة',s:'مشرف المدرسة',j:'منسّق الجهة',z:'المكلّف بمدد في المنطقة',p:'لجنة «مَدَد»'};
+const RC={m:'#2E7D5B',h:'#1F5E45',f:'#C0794A',s:'#B08A1E',j:'#8A5A2B',z:'#2F6E8E',p:'#0F3A2A'};
+const RI={m:'م',h:'ح',f:'ت',s:'ش',j:'ج',z:'ن',p:'ل'};
+const TABS={m:[['home','الرئيسية','home'],['rep','حصيلتي','pen'],['trip','رحلتي','mount'],['rf','رفيقي','peer']],
+ h:[['ijaza','الإجازة','check'],['meet','اللقاء','cal'],['test','الاختبار','star']],
+ f:[['sun','ليلة الأحد','moon'],['sheet','ورقة المدرسة','table']],
+ s:[['dash','المدرسة','home'],['mem','المنخرطون','peer'],['sched','الجدول','cal'],['req','الطلبات','inbox'],['card','البطاقة','file']],
+ j:[['new','ملف جديد','plus'],['track','ملفاتي','file']],
+ z:[['schools','المدارس','map'],['cards','البطاقات','file'],['ready','الجاهزية','check'],['rank','الترتيب','trophy']],
+ p:[['ov','الإقليم','chart'],['rank','الترتيب','trophy'],['setup','الإعداد','gear'],['exp','التقارير','down']]};
+const IC={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',pen:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',mount:'M2 20l7-12 4 6 3-4 6 10zM9 8V3l4 2-4 2',peer:'M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 6-6s6 2 6 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-4-5.5',check:'M4 12l5 5L20 6',cal:'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',moon:'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z',table:'M3 5h18v14H3zM3 10h18M3 15h18M9 5v14',inbox:'M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5',file:'M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h6',plus:'M12 5v14M5 12h14',map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',trophy:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8',chart:'M4 20V10M10 20V4M16 20v-8M22 20H2',down:'M12 3v12M7 10l5 5 5-5M4 21h16',gear:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1'};
+const ico=(k,s=22)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+
+// ═══════════ الحالة والبيانات
+const API='https://script.google.com/macros/s/AKfycbxTyE3U2s4KqW5tN6kP4dna6NO7GB7ingtSe4XCvTKi3Z_9u6VYLRrgLdlMXndGZQvb7w/exec';
+const GS=!!(window.google&&google.script&&google.script.run);
+const LIVE=GS||/github\.io$/.test(location.hostname);
+const KEYS={cfg:'k',users:'code'};const key=t=>KEYS[t]||'id';
+const TBL=['zones','schools','users','members','weeks','meetings','att','tests','reqs','cards','files','logs'];
+let D=null,WHO=null,CODE='';
+const UI={tab:null,zone:null,adj:{},meet:null,wk:null,edit:null,hc:false};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const fix=r=>{if(r&&r.cfg&&!GS)r.cfg.url=location.origin+'/';return r};
+const call=(a,p)=>GS?new Promise((res,rej)=>google.script.run.withSuccessHandler(r=>r&&r.err?rej(new Error(r.err)):res(r)).withFailureHandler(e=>rej(e)).api(CODE,a,p)):fetch(API,{method:'POST',body:JSON.stringify({code:CODE,a,p})}).then(x=>x.json()).then(r=>{if(r&&r.err)throw new Error(r.err);return fix(r)});
+const GEN='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const genCode=()=>Array.from({length:6},()=>GEN[Math.floor(Math.random()*GEN.length)]).join('');
+function applyRow(t,row){if(t==='cfg'){D.cfg[row.k]=row.v;return}const k=key(t),a=D[t],i=a.findIndex(x=>String(x[k])===String(row[k]));if(i<0)a.push(row);else a[i]=row}
+async function put(items){
+ if(!LIVE){items.forEach(({t,row})=>{if((t==='users'&&!row.code)||(t==='members'&&!row.code))row.code=genCode();applyRow(t,row)});saveDemo();return items.map(x=>x.row)}
+ busy(true);try{const r=await call('put',items);r.rows.forEach((row,i)=>applyRow(items[i].t,row));return r.rows}
+ catch(e){toast('لم يُحفظ: '+(e.message||e));await reload();throw e}finally{busy(false)}}
+async function del(t,id){if(LIVE){busy(true);try{await call('del',{t,id})}finally{busy(false)}}D[t]=D[t].filter(x=>String(x[key(t)])!==String(id));saveDemo()}
+function busy(on){document.getElementById('app')?.classList.toggle('spin',on)}
+const saveDemo=()=>{if(!LIVE)ls.set('madad-demo-v2',JSON.stringify({D,WHO,v:2}))};
+async function reload(){if(!LIVE)return;const r=await call('load',{});D=r;D.cfg=r.cfg;WHO=r.who;render()}
+
+// ═══════════ الزمن
+const season=()=>pd(D.cfg.season);
+const wkOf=d=>Math.floor((d-season())/(7*864e5))+1;
+const CUR=()=>Math.max(1,wkOf(TODAY));
+const wkStart=w=>{const d=new Date(season());d.setDate(d.getDate()+(w-1)*7);return d};
+const phases=()=>String(D.cfg.phases||D.cfg.season).split(',').map(s=>pd(s.trim())).sort((a,b)=>a-b);
+const phaseOf=d=>{let k=1;phases().forEach((x,i)=>{if(d>=x)k=i+1});return k};
+const phaseRange=k=>{const p=phases();const e=p[k]?new Date(p[k]):new Date(p[k-1].getTime()+91*864e5);return[p[k-1],e]};
+const phaseWeeks=k=>{const [a,b]=phaseRange(k);return Math.round((b-a)/(7*864e5))};
+const thisYM=ymOf(TODAY), prevYM=ymOf(new Date(TODAY.getFullYear(),TODAY.getMonth()-1,1));
+
+// ═══════════ الحسابات
+const SCH=(id=WHO.school)=>D.schools.find(s=>s.id===id)||{name:'—',stars:1};
+const mems=(sid=WHO.school)=>D.members.filter(m=>m.school===sid);
+const act=(sid=WHO.school)=>mems(sid).filter(m=>m.status==='نشط');
+const ME=()=>D.members.find(m=>m.id===WHO.member);
+const byId=id=>D.members.find(m=>m.id===id);
+const wk=(mid,w)=>D.weeks.find(x=>x.member===mid&&+x.w===w);
+const meets=(sid=WHO.school)=>D.meetings.filter(m=>m.school===sid).sort((a,b)=>a.date<b.date?-1:1);
+const held=(sid)=>meets(sid).filter(m=>pd(m.date)<=TODAY);
+const nextMeet=(sid)=>meets(sid).find(m=>pd(m.date)>=TODAY);
+const attOf=(mt,mid)=>(D.att.find(a=>a.meeting===mt&&a.member===mid)||{}).code||'';
+const newTot=m=>D.weeks.filter(x=>x.member===m.id&&+x.ok).reduce((s,x)=>s+num(x.n),0);
+const passed=m=>D.tests.filter(t=>t.member===m.id&&t.kind==='s'&&(t.grade==='m'||t.grade==='j')).sort((a,b)=>+a.w-+b.w);
+function hz(m){const tot=newTot(m),ps=passed(m),since=tot-40*ps.length,lastW=ps.length?+ps.at(-1).w:0;
+ const itw=D.weeks.find(x=>x.member===m.id&&+x.it&&+x.w>lastW&&+x.ok);return{tot,since,st:ps.length,ps,itq:since>=40&&!itw,stn:since>=40&&!!itw}}
+const joinedW=m=>m.joined?wkOf(pd(m.joined)):1;
+function monthStats(sid,ym){
+ const A=act(sid),ms=held(sid).filter(x=>x.date.slice(0,7)===ym);let inv=0,pr=0;
+ A.forEach(m=>ms.forEach(x=>{const c=attOf(x.id,m.id);if(!c)return;inv++;if(c==='P'||c==='L')pr++}));
+ let plan=0,done=0;const c=CUR();
+ for(let w=1;w<=c;w++){if(ymOf(wkStart(w))!==ym)continue;A.forEach(m=>{if(w<joinedW(m))return;const x=wk(m.id,w);if(x&&+x.it&&+x.ok)return;if(w<c||(x&&+x.ok)){plan+=num(m.amount);if(x&&+x.ok)done+=num(x.n)}})}
+ let tested=0,pass=0;A.forEach(m=>{const t=D.tests.find(t=>t.member===m.id&&t.kind==='m'&&t.month===ym);if(t){tested++;if(t.grade==='m'||t.grade==='j')pass++}});
+ return{att:inv?pr/inv:0,amt:plan?done/plan:0,q:A.length?pass/A.length:0,tested,n:A.length,done,meets:ms.length}}
+const training=(sid,ym)=>{const c=SCH(sid).created;if(!c)return false;const a=pd(c),b=pd(ym+'-01');return (b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth()<2};
+const sigOf=(v,tested,tr)=>tr?'n':Math.min(...v)<.6?'r':(Math.min(...v)<.8||!tested)?'y':'g';
+function ladder(m,k=phaseOf(TODAY)){if(m.status!=='نشط')return{u:0,e:0,step:0};let A=0,L=0,E=0;
+ held(m.school).filter(x=>phaseOf(pd(x.date))===k).forEach(x=>{const c=attOf(x.id,m.id);if(c==='A')A++;if(c==='L')L++;if(c==='E')E++});
+ const u=A+Math.floor(L/2)+Math.max(0,E-2);return{u,e:Math.min(E,2),step:Math.min(u,3)}}
+const streak=m=>{let s=0;for(let w=CUR()-1;w>=joinedW(m);w--){const x=wk(m.id,w);if(x&&+x.ok&&(num(x.n)>0||+x.it))s++;else break}return s+(wk(m.id,CUR())?.sentAt?1:0)};
+function cardFor(sid,ym){const s=monthStats(sid,ym),v=[s.att,s.amt,s.q],tr=training(sid,ym);return{id:sid+'|'+ym,school:sid,zone:SCH(sid).zone,month:ym,att:s.att,amt:s.amt,q:s.q,tested:s.tested>=s.n?1:0,weak:Math.min(...v),signal:sigOf(v,s.tested>=s.n,tr),hizb:+(s.done/8).toFixed(1),members:s.n,signedAt:iso(TODAY),receivedAt:''}}
+const lastCard=sid=>D.cards.filter(c=>c.school===sid&&c.month<=thisYM).sort((a,b)=>a.month<b.month?1:-1)[0];
+const cv=c=>[num(c.att),num(c.amt),num(c.q)];
+function schoolsV(zone){return D.schools.filter(s=>zone==null||s.zone===zone).map(s=>({...s,card:lastCard(s.id),size:s.id===WHO.school&&D.members.length?act(s.id).length:num(s.size),hzt:num(s.hz)}))}
+const rank=l=>[...l].sort((a,b)=>(b.card?num(b.card.weak):-1)-(a.card?num(a.card.weak):-1)||(b.card?cv(b.card).reduce((x,y)=>x+y):0)-(a.card?cv(a.card).reduce((x,y)=>x+y):0));
+const zname=id=>(D.zones.find(z=>z.id===id)||{}).name||'—';
+
+// ═══════════ مكوّنات
+const stars=n=>{n=Math.max(1,Math.min(5,num(n)||1));return`<span class="st" aria-label="${n} نجوم">${'★'.repeat(n)}<span class="o">${'★'.repeat(5-n)}</span></span>`};
+const pill=s=>`<span class="pill ${s}"><span class="dot" style="background:${SIGC[s]}"></span>${SIGT[s]}</span>`;
+const gcol=v=>v<.6?'var(--r)':v<.8?'var(--y)':'var(--gr)';
+function ring(v,size,col,big,small){const R=size/2-7,C=2*Math.PI*R,o=C*(1-Math.max(0,Math.min(1,v)));
+ return`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(small)} ${esc(big)}"><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".15" stroke-width="9"/><circle cx="${size/2}" cy="${size/2}" r="${R}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${o}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="48%" text-anchor="middle" dominant-baseline="middle" font-family="Noto Kufi Arabic" font-weight="800" font-size="${size/5.2}" fill="currentColor">${esc(big)}</text>${small?`<text x="50%" y="70%" text-anchor="middle" font-size="${size/10}" fill="currentColor" opacity=".7" font-family="Noto Kufi Arabic">${esc(small)}</text>`:''}</svg>`}
+const three=s=>`<div class="row" style="justify-content:space-around">${[['الحضور',s.att],['بلوغ المقدار',s.amt],['الجودة',s.q]].map(([t,v])=>`<div style="text-align:center">${ring(v,92,gcol(v),P(v)+'%','')}<div class="sm" style="font-weight:700">${t}</div></div>`).join('')}</div>`;
+const av=(n,gold)=>`<div class="av"${gold?' style="background:var(--gold);color:#1d1606"':''}>${esc(String(n||'؟')[0])}</div>`;
+const empty=t=>`<p class="mut sm" style="margin:0">${t}</p>`;
+const share=(name,code)=>{const u=D.cfg.url||'';const msg=`السلام عليكم ورحمة الله وبركاته، مرحبًا بك يا ${name} في «مَدَد». رمز دخولك: ${code}${u?'\nرابط التطبيق: '+u:''}`;return`<a class="btn sm ghost" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">واتساب</a>`};
+let toastT;function toast(t){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),2800)}
+function sheet(html){closeSheet();const d=document.createElement('div');d.className='sheet';d.innerHTML=`<div>${html}</div>`;d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.append(d)}
+const closeSheet=()=>document.querySelector('.sheet')?.remove();
+const val=id=>(document.getElementById(id)||{}).value??'';
+
+// ═══════════ الإطار
+function render(){
+ const app=document.getElementById('app');
+ if(!WHO){app.innerHTML=loginView();return}
+ const r=WHO.role,tabs=TABS[r];if(!tabs.some(t=>t[0]===UI.tab))UI.tab=tabs[0][0];
+ if(UI.zone==null)UI.zone=WHO.zone||(D.zones[0]||{}).id;
+ const c=CUR(),ws=wkStart(c),we=new Date(ws);we.setDate(we.getDate()+6);
+ const sub=r==='m'?SCH().name:['h','f','s'].includes(r)?SCH().name:r==='p'?'الإقليم':'منطقة '+zname(WHO.zone);
+ app.innerHTML=`<header><div class="hrow"><div class="logo">مَدَد<small>مدارس الحفظ</small></div>
+ <button class="who" data-act="me" aria-label="الحساب"><i style="background:${RC[r]}">${RI[r]}</i><span style="text-align:start"><b>${esc(WHO.name)}</b><span>${esc(RN[r])} · ${esc(sub)}</span></span></button></div>
+ <div class="wk"><span>الأسبوع ${c} من 52 · المرحلة ${phaseOf(TODAY)}</span><span>${fmt(ws)} – ${fmt(we)}</span></div></header>
+ <main>${V[r+'_'+UI.tab]()}${LIVE?'':'<p class="demo">نسخة تجريبية ببيانات للتجربة، تُحفظ في هذا الجهاز وحده</p>'}</main>
+ <nav>${tabs.map(([k,t,i])=>`<button data-act="tab" data-x="${k}" class="${UI.tab===k?'on':''}">${ico(i)}<span>${t}</span></button>`).join('')}</nav>`;
+ saveDemo()}
+const loginView=()=>`<div class="login"><div><div class="logo" style="font-size:48px">مَدَد</div><p class="mut">مدارس الحفظ · لجنة القرآن الكريم</p>
+ <label class="f" for="lc">رمز الدخول</label><input class="t" id="lc" autocomplete="one-time-code" style="text-align:center;letter-spacing:4px;text-transform:uppercase;direction:ltr" maxlength="6" placeholder="••••••">
+ <button class="btn" style="margin-top:14px" data-act="login">ادخل</button><p class="mut sm">الرمز يعطيكه مشرف مدرستك أو المنطقة.</p></div></div>`;
+
+const V={};
+// ═══════════ المنخرط
+V.m_home=()=>{const m=ME();if(!m)return empty('لم يُعثر على بياناتك.');const h=hz(m),g=goalH(num(m.amount)),hzn=h.tot/8,c=CUR(),x=wk(m.id,c)||{},days=lst(x.days);
+ const exp=g*Math.max(0,(c-joinedW(m)))/52,nm=nextMeet(m.school),zl=rank(schoolsV(SCH().zone)),ri=zl.findIndex(s=>s.id===m.school)+1;const lad=ladder(m);
+ return`<div class="c hero"><div class="row sp"><div><div class="mut sm">السلام عليكم</div><h2 style="font:700 26px Amiri,serif">${esc(m.name)}</h2><div class="sm" style="color:#E7D38C">${lvl(num(m.amount))} · مقدارك ${num(m.amount)} أثمان في الأسبوع</div></div>
+ <div style="color:#fff">${ring(hzn/g,112,'#C9A227',hzn.toFixed(1),'من '+g.toFixed(0)+' حزبًا')}</div></div>
+ <div class="row sp sm" style="margin-top:8px"><span class="mut">هدف السنة نحو ${g.toFixed(1)} حزبًا</span><span style="color:#E7D38C">${hzn>=exp?'سابقٌ لموعدك، بارك الله فيك':'على الطريق، والهمّة تُسقى كل يوم'}</span></div></div>
+ <div class="c"><h3>حصيلة هذا الأسبوع ${x.sentAt?(+x.ok?'<span class="pill g">أُجيزت</span>':'<span class="pill g">أُرسلت</span>'):'<span class="pill y">قبل السادسة مساء الأحد</span>'}</h3>
+ ${h.itq?'<div class="note"><b>أسبوع الإتقان:</b> أتممت خمسة أحزاب جديدة، فهذا أسبوع لا جديد فيه: ختمة المجموع أربعة أحزاب في اليوم، ثم المحطة في آخره.</div>':''}${h.stn?'<div class="note"><b>المحطة تنتظرك</b> في اللقاء القادم، يسّرها الله لك.</div>':''}
+ <div class="row sp"><div><b style="font-size:20px">${x.sentAt?num(x.n):0}</b> <span class="mut">من ${h.itq?0:num(m.amount)} أثمان</span></div><button class="btn sm" data-act="tab" data-x="rep">${x.sentAt?'عرض حصيلتي':'سجّل حصيلتي'}</button></div></div>
+ <div class="c"><h3>زاد الحافظ <span class="mut sm">قاعدة «لا يومين»</span></h3><div class="chips">${DAYS.map((d,i)=>`<button class="chip ${days.includes(i)?'on':''}" data-act="day" data-x="${i}">${d}</button>`).join('')}</div>
+ <p class="mut sm" style="margin:8px 0 0">القليل الدائم أحبّ العمل، فاجعل لكل يوم وِردًا.</p></div>
+ <div class="kpi"><div><b>${streak(m)}</b><span>أسابيع ثبات متتالية</span></div><div><b>${h.st}</b><span>محطات اجتزتها</span></div><div><b>${lad.e}/2</b><span>أعذار المرحلة</span></div></div>
+ <div class="c" style="margin-top:12px"><h3>${esc(SCH().name)} ${stars(SCH().stars)}</h3><div class="row sp sm"><span class="mut">اللقاء القادم</span><b>${nm?(nm.type==='رباط'?'الرباط · ':'')+fmt(pd(nm.date)):'لم يُحدَّد بعد'}</b></div>
+ ${ri&&zl[ri-1].card?`<div class="row sp sm"><span class="mut">ترتيب المدرسة في المنطقة</span><b>${ri} من ${zl.length}</b></div>`:''}
+ ${nm?'<button class="btn ghost" style="margin-top:10px" data-act="excuse">أبلّغ بعذر قبل اللقاء</button>':''}</div>`};
+V.m_rep=()=>{const m=ME(),c=CUR(),x=wk(m.id,c)||{},h=hz(m),it=h.itq;const P4=['الجديد وتكراره 21 مرة','الحزب الأخير','ختمة المجموع','ختمة القيام'];
+ if(UI.n==null||UI.nfor!==c)UI.n=x.sentAt?num(x.n):num(m.amount),UI.nfor=c;
+ const days=lst(x.days),pil=lst(x.pil);
+ if(x.sentAt)return`<div class="c"><h3>حصيلتي في الأسبوع ${c} <span class="pill g">${+x.ok?'أُجيزت':'أُرسلت'}</span></h3>
+ <div class="kpi"><div><b>${+x.it?'إتقان':num(x.n)}</b><span>أثمان جديدة</span></div><div><b>${days.length}/7</b><span>أيام الزاد</span></div><div><b>${pil.length}/4</b><span>الأركان</span></div></div>
+ <p class="mut sm">${+x.ok?'أجازها المحفّظ.':'في انتظار إجازة المحفّظ، ثم يملأ مسؤول المتابعة ورقة المدرسة ليلة الأحد.'}</p>${+x.ok?'':'<button class="btn ghost" data-act="unsend">تعديل الحصيلة</button>'}</div>${hist(m)}`;
+ return`<div class="c"><h3>حصيلة الأسبوع ${c}</h3>${it?'<div class="note"><b>أسبوع الإتقان:</b> لا جديد هذا الأسبوع، ويُكتب أمام اسمك «إتقان».</div>':''}
+ ${it?'':`<label class="f">الأثمان الجديدة المحفوظة</label><div class="row"><div class="step"><button data-act="n" data-x="1" aria-label="زيادة">+</button><b id="nv">${UI.n}</b><button data-act="n" data-x="-1" aria-label="نقص">−</button></div><span class="mut sm">مقدارك ${num(m.amount)} أثمان، ويُعرض الجديد كله على المحفّظ قبل الجمعة</span></div>`}
+ <label class="f">الأركان الأربعة هذا الأسبوع</label>${P4.map((t,i)=>`<label class="ck"><input type="checkbox" class="pil" value="${i}" ${pil.includes(i)?'checked':''}>${t}</label>`).join('')}
+ <label class="f">أيام «زاد الحافظ»</label><div class="chips">${DAYS.map((d,i)=>`<button class="chip ${days.includes(i)?'on':''}" data-act="day" data-x="${i}">${d}</button>`).join('')}</div>
+ <label class="f" for="note">كلمة للمحفّظ (اختياري)</label><textarea class="t" id="note" rows="2">${esc(x.note)}</textarea>
+ <button class="btn" style="margin-top:14px" data-act="send">أرسل حصيلتي</button></div>${hist(m)}`};
+function hist(m){const c=CUR(),ws=[];for(let w=Math.max(joinedW(m),c-11);w<c;w++)ws.push([w,wk(m.id,w)||{}]);if(!ws.length)return'';const mx=Math.max(8,...ws.map(([,x])=>num(x.n)));
+ return`<div class="c"><h3>أسابيعي الأخيرة <span class="mut sm"><span class="dot" style="background:var(--gold)"></span> إتقان</span></h3><div class="wbars">${ws.map(([k,x])=>`<div class="${+x.it?'it':num(x.n)?'':'z'}" style="height:${+x.it?100:Math.max(6,num(x.n)/mx*100)}%" title="الأسبوع ${k}"></div>`).join('')}</div><div class="row sp mut sm"><span>الأسبوع ${ws[0][0]}</span><span>الأسبوع ${ws.at(-1)[0]}</span></div></div>`}
+V.m_trip=()=>{const m=ME(),h=hz(m),old=num(m.old),tot=(h.tot+old)/8;
+ return`<div class="c hero"><h3 style="font:700 22px Amiri,serif">رحلتك إلى الختمة</h3><div class="row sp"><div><b style="font-size:30px">${tot.toFixed(1)}</b><span class="mut"> حزبًا من 60</span></div><div class="mut sm" style="text-align:end">منها ${(old/8).toFixed(1)} قبل «مَدَد»<br>و${(h.tot/8).toFixed(1)} في «مَدَد»</div></div>
+ <div class="bar" style="margin-top:10px;background:#ffffff22"><i style="width:${Math.min(100,tot/60*100)}%;background:#C9A227"></i></div></div>
+ <div class="c"><h3>محطاتك <span class="mut sm">بعد كل 5 أحزاب جديدة</span></h3><div class="trail">${Array.from({length:12},(_,i)=>`<div class="${i<h.st?'ok':i===h.st?'now':''}">${(i+1)*5}</div>`).join('')}</div>
+ <p class="mut sm" style="margin:10px 0 0">${h.itq?'أنت في أسبوع الإتقان، والمحطة في آخره.':h.stn?'المحطة تنتظرك.':`بقي ${Math.max(0,40-h.since)} أثمان على أسبوع الإتقان، ثم المحطة ${h.st+1}.`}</p></div>
+ <div class="c"><h3>سجل المحطات</h3>${h.ps.map((x,i)=>`<div class="li">${av(i+1,1)}<div class="grow"><b>المحطة ${i+1}</b><div class="mut sm">الأسبوع ${x.w}</div></div><span class="pill g">${GR[x.grade]}</span></div>`).join('')||empty('أول محطة تنتظرك، يسّرها الله.')}</div>`};
+V.m_rf=()=>{const m=ME(),f=byId(m.rafiq);
+ return`<div class="c"><h3>رفيقي</h3>${f?`<div class="row">${av(f.name)}<div class="grow"><b style="font-size:18px">${esc(f.name)}</b><div class="mut sm">${lvl(num(f.amount))} · ${num(f.amount)} أثمان</div></div>${wk(f.id,CUR())?.sentAt?'<span class="pill g">أرسل حصيلته</span>':'<span class="pill y">لم يرسل بعد</span>'}</div>
+ <p class="mut sm">يسأل كل منكما صاحبه ويذكّره، ويطمئن عليه يوم غيابه ويخبر المشرف بحاله.</p>
+ ${wk(f.id,CUR())?.sentAt?'<button class="btn" disabled>أرسل رفيقك حصيلته، بارك الله فيكما</button>':`<button class="btn" data-act="remind" data-x="${f.id}">${reminded(f.id)?'ذكّرته، جزاك الله خيرًا':'ذكّر رفيقي بحصيلته'}</button>`}`:empty('يعيّن المشرف رفيقك قريبًا.')}</div>
+ <div class="c"><h3>نيّاتي في هذه المرحلة</h3><textarea class="t" id="niya" rows="3" placeholder="اكتب نيّاتك، وجدّدها أول كل مرحلة">${esc(m.niya||'')}</textarea><button class="btn ghost" style="margin-top:8px" data-act="niya">احفظ نيّاتي</button></div>`};
+const reminded=(mid,t='تذكير')=>D.logs.some(l=>l.id===t+'|'+CUR()+'|'+mid);
+// ═══════════ المحفّظ
+V.h_ijaza=()=>{const c=CUR(),pend=D.weeks.filter(x=>x.school===WHO.school&&x.sentAt&&!+x.ok&&+x.w<=c).sort((a,b)=>+a.w-+b.w);const done=act().filter(m=>+wk(m.id,c)?.ok);
+ return`<div class="c"><h3>حصائل تنتظر الإجازة <span class="pill">${pend.length}</span></h3>${pend.map(x=>{const m=byId(x.member);if(!m)return'';const n=UI.adj[x.id]??num(x.n);
+ return`<div class="li">${av(m.name)}<div class="grow"><b>${esc(m.name)}</b><div class="mut sm">${+x.w<c?'الأسبوع '+x.w+' · ':''}${+x.it?'أسبوع إتقان':`ذكر ${num(x.n)} من ${num(m.amount)} أثمان`} · الأركان ${lst(x.pil).length}/4 · الزاد ${lst(x.days).length}/7</div>${x.note?`<div class="sm">«${esc(x.note)}»</div>`:''}</div>
+ ${+x.it?'':`<div class="step"><button data-act="adj" data-x="${x.id}" data-d="1" aria-label="زيادة">+</button><b>${n}</b><button data-act="adj" data-x="${x.id}" data-d="-1" aria-label="نقص">−</button></div>`}<button class="btn sm" data-act="ok" data-x="${x.id}">أجِز</button></div>`}).join('')||empty('لا حصيلة تنتظر، بارك الله في وقتك.')}
+ ${pend.length>1?'<button class="btn" style="margin-top:10px" data-act="okall">أجِز الكل كما ذكروا</button>':''}</div>
+ <div class="c"><h3>أُجيزت هذا الأسبوع <span class="pill g">${done.length}</span></h3>${done.map(m=>`<div class="li">${av(m.name)}<b class="grow">${esc(m.name)}</b><span class="mut">${+wk(m.id,c).it?'إتقان':num(wk(m.id,c).n)+' أثمان'}</span></div>`).join('')||empty('لا شيء بعد.')}</div>`};
+function curMeet(){const ms=meets();if(UI.meet&&ms.some(m=>m.id===UI.meet))return ms.find(m=>m.id===UI.meet);const h=held();return h.at(-1)||ms[0]}
+V.h_meet=()=>{const ms=meets(),mt=curMeet();if(!mt)return`<div class="c">${empty('لم يُضف المشرف مواعيد اللقاءات بعد في «الجدول».')}</div>`;
+ const CODES=[['P','حاضر',''],['L','متأخر','y'],['E','بعذر','y'],['A','غائب','r']];
+ return`<div class="c"><h3>تسجيل الحضور</h3><select class="t" data-act="pickmeet" id="pm">${ms.map(x=>`<option value="${esc(x.id)}" ${x.id===mt.id?'selected':''}>${x.type==='رباط'?'الرباط':'لقاء'} ${fmt(pd(x.date))}${pd(x.date)>TODAY?' (قادم)':''}</option>`).join('')}</select>
+ <p class="mut sm">كل تأخرين بلا عذر غياب، والعذر يُقبل مرتين في المرحلة، والمجمَّد لا يُحسب.</p>
+ ${mems().filter(m=>m.status!=='متوقف').map(m=>{if(m.status==='مجمَّد')return`<div class="li">${av(m.name)}<b class="grow">${esc(m.name)}</b><span class="pill n">مجمَّد</span></div>`;
+  const a=attOf(mt.id,m.id),l=ladder(m,phaseOf(pd(mt.date)));return`<div class="li" style="flex-wrap:wrap">${av(m.name)}<div class="grow"><b>${esc(m.name)}</b>${l.step?`<div class="sm" style="color:var(--r)">الخطوة ${l.step}: ${STEP[l.step]}</div>`:''}</div><div class="chips">${CODES.map(([k,t,c])=>`<button class="chip ${c} ${a===k?'on':''}" data-act="att" data-x="${m.id}" data-k="${k}">${t}</button>`).join('')}</div></div>`}).join('')}
+ <button class="btn" style="margin-top:12px" data-act="allp">الباقون حاضرون</button></div>`};
+V.h_test=()=>{const due=act().filter(m=>!D.tests.some(t=>t.member===m.id&&t.kind==='m'&&t.month===thisYM)),stn=act().filter(m=>hz(m).stn||hz(m).itq);
+ return`<div class="c"><h3>الاختبار الشهري · ${fmtYM(thisYM)} <span class="pill">${due.length}</span></h3><p class="mut sm" style="margin-top:0">نحو ثمنين من مواضع عشوائية من المحفوظ كله، خمس دقائق لكل منخرط، نصفهم في كل لقاء. ومن لم يُختبر حُسب في غير المتقنين.</p>
+ ${due.map(m=>`<div class="li" style="flex-wrap:wrap">${av(m.name)}<b class="grow">${esc(m.name)}</b><div class="chips">${Object.entries(GR).map(([k,t])=>`<button class="chip" data-act="grade" data-x="${m.id}" data-k="${k}">${t}</button>`).join('')}</div></div>`).join('')||empty('اختُبر الجميع هذا الشهر، فاكتملت الجودة.')}</div>
+ <div class="c"><h3>المحطات <span class="pill">${stn.length}</span></h3><p class="mut sm" style="margin-top:0">بعد أسبوع الإتقان: نحو 25 دقيقة على المحفوظ كله. «متقن» أو «جيد» يجتاز، فيُختم له ويُنادى باسمه.</p>
+ ${stn.map(m=>`<div class="li" style="flex-wrap:wrap">${av(hz(m).st+1,1)}<div class="grow"><b>${esc(m.name)}</b><div class="mut sm">${hz(m).itq?'في أسبوع الإتقان الآن':'أتمّ أسبوع الإتقان'}</div></div><div class="chips">${Object.entries(GR).map(([k,t])=>`<button class="chip" data-act="stn" data-x="${m.id}" data-k="${k}">${t}</button>`).join('')}</div></div>`).join('')||empty('لا محطة الآن.')}</div>`};
+// ═══════════ مسؤول المتابعة
+const wkSel=()=>{const c=CUR();UI.wk=UI.wk||c;return`<div class="seg">${[c-1,c].filter(w=>w>0).map(w=>`<button class="${UI.wk===w?'on':''}" data-act="wk" data-x="${w}">الأسبوع ${w}${w===c?' (الجاري)':''}</button>`).join('')}</div>`};
+V.f_sun=()=>{const w=UI.wk||CUR(),A=act().filter(m=>joinedW(m)<=w),sent=A.filter(m=>wk(m.id,w)?.sentAt),not=A.filter(m=>!wk(m.id,w)?.sentAt),ok=A.filter(m=>+wk(m.id,w)?.ok);
+ const calls=A.filter(m=>ladder(m).step>0||(!wk(m.id,w)?.sentAt&&w>1&&!wk(m.id,w-1)?.sentAt));const sun=new Date(wkStart(w));sun.setDate(sun.getDate()+6);
+ return wkSel()+`<div class="c hero"><h3 style="color:#fff">ليلة الأحد ${fmt(sun)}</h3><div class="row sp"><div>${ring(A.length?sent.length/A.length:0,104,'#C9A227',sent.length+'/'+A.length,'أرسلوا')}</div><div style="flex:1;padding-inline-start:12px"><div class="mut sm">آخر أجل للحصيلة</div><b style="font-size:20px">الأحد، السادسة مساءً</b><div class="mut sm" style="margin-top:6px">أجاز المحفّظ ${ok.length} حصيلة</div></div></div></div>
+ <div class="c"><h3>لم يرسلوا بعد <span class="pill y">${not.length}</span></h3>${not.map(m=>`<div class="li">${av(m.name)}<div class="grow"><b>${esc(m.name)}</b><div class="mut sm">رفيقه: ${esc(byId(m.rafiq)?.name||'—')}</div></div><button class="btn sm ghost" data-act="remind" data-x="${m.id}">${reminded(m.id)?'نُبِّه':'نبّه رفيقه'}</button></div>`).join('')||empty('أرسل الجميع، فالحمد لله.')}</div>
+ <div class="c"><h3>من يحتاج اتصالًا <span class="mut sm">تحدّده مع المحفّظ</span></h3>${calls.map(m=>{const l=ladder(m);return`<div class="li">${av(m.name)}<div class="grow"><b>${esc(m.name)}</b><div class="mut sm">${l.step?'في سلّم الغياب: الخطوة '+l.step:'لم يرسل أسبوعين'}</div></div><button class="btn sm ${reminded(m.id,'اتصال')?'ghost':''}" data-act="call" data-x="${m.id}">${reminded(m.id,'اتصال')?'تمّ الاتصال':'سجّل الاتصال'}</button></div>`}).join('')||empty('لا أحد هذا الأسبوع.')}</div>
+ <button class="btn gold" data-act="tab" data-x="sheet">ورقة المدرسة</button>`};
+const SHH=['المنخرط','المستوى','المقدار','المُجاز','أيام الزاد','آخر لقاء','سلّم الغياب'];
+function sheetRows(w){const lm=held().at(-1);return mems().filter(m=>m.status!=='متوقف').map(m=>{const x=wk(m.id,w),l=ladder(m);return[m.name,lvl(num(m.amount)),num(m.amount),m.status==='مجمَّد'?'مجمَّد':x&&+x.ok?(+x.it?'إتقان':num(x.n)):x?.sentAt?'ينتظر الإجازة':'لم يرسل',x?lst(x.days).length:0,lm?(ATT[attOf(lm.id,m.id)]||'—'):'—',l.step||'—']})}
+V.f_sheet=()=>{const w=UI.wk||CUR();return wkSel()+`<div class="c"><h3>ورقة المدرسة · الأسبوع ${w}</h3><p class="mut sm" style="margin-top:0">تمتلئ وحدها من الحصائل وإجازة المحفّظ والحضور، فتكون جاهزة صباح الإثنين.</p>
+ <div class="scroll"><table><thead><tr>${SHH.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${sheetRows(w).map(r=>`<tr>${r.map((v,i)=>`<td${i===3&&typeof v==='number'?' style="font-weight:700;color:var(--g)"':''}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <button class="btn" style="margin-top:12px" data-act="csv" data-x="sheet">نزّل الورقة (CSV للإكسل)</button></div>`};
+// ═══════════ مشرف المدرسة
+const HC=[['الحضور',['يحضر أكثر من 80% من المنخرطين','للمدرسة يوم ثابت ومكان ثابت','الغياب والتأخر بلا عذر أقل من 10%، وكل غائب يُسأل عنه']],['الحفظ',['لكل منخرط عقد مكتوب فيه هدفه ومقداره','أكثر من 80% يبلغون مقدارهم','كل من أتمّ 5 أحزاب اجتاز محطته']],['المراجعة',['كل منخرط يكرّر حزبه الأخير ويمرّ على محفوظه القديم كله','كل المنخرطين اختُبروا، وأكثر من 80% «متقن» أو «جيد»','كل منخرط يقوم الليل بشيء من محفوظه']],['التنظيم',['المحفّظ يعرف مستوى كل منخرط، ومعه مساعد','ورقة المدرسة تُملأ كل أسبوع','بطاقة الشهر تُرفع كل شهر']]];
+V.s_dash=()=>{const s=monthStats(WHO.school,thisYM),A=act(),n=A.length,k=phaseOf(TODAY),[p0]=phaseRange(k),L=phaseWeeks(k),w0=wkOf(p0);let goal=0,got=0;
+ A.forEach(m=>{goal+=num(m.amount)*(L-1);for(let w=w0;w<=CUR();w++){const x=wk(m.id,w);if(x&&+x.ok)got+=num(x.n)}});
+ const lc=lastCard(WHO.school),size=n<12?'دون الاثني عشر: أكملوا العدد في المرحلة الأولى':n<=14?'المحفّظ ومساعد أول':n<=18?'المحفّظ ومساعدان':n<=23?'المحفّظ وثلاثة مساعدين، وأعدّوا محفّظًا للمدرسة الثانية':'تنقسم المدرسة: 12 + 12، بملف جاهزية جديد';
+ const hc=(()=>{try{return JSON.parse(SCH().hc||'{}')}catch(e){return{}}})(),hn=Object.values(hc).filter(Boolean).length,f3=[0,1,2].every(i=>hc[i]);
+ const path=!f3||hn<=4?['عناية','ثلاثون يومًا تُعنى فيها المدرسة بأساسها، ثم تنطلق من جديد']:hn<=8?['ضبط','ابدؤوا بأضعف الأعمدة بتجربة شهر']:['تسريع','أضيفوا الاستقطاب والموارد، وتبنّوا مدرسة توأمًا'];let q=0;
+ return`<div class="c hero"><div class="row sp"><div><h2 style="font:700 24px Amiri,serif">${esc(SCH().name)}</h2><div>${stars(SCH().stars)}</div><div class="mut sm">النجوم مكانة المدرسة على مدى شهرين</div></div><div style="text-align:center">${pill(lc?lc.signal:'n')}<div class="mut sm" style="margin-top:4px">${lc?'إشارة '+fmtYM(lc.month):'لا بطاقة بعد'}</div></div></div></div>
+ <div class="c"><h3>${fmtYM(thisYM)} حتى الآن <span class="pill n">شهر جارٍ</span></h3>${three(s)}${s.tested<s.n?`<p class="mut sm" style="margin:8px 0 0">اختُبر ${s.tested} من ${s.n} هذا الشهر، فالجودة تكتمل باكتمال الاختبار.</p>`:''}</div>
+ <div class="c"><h3>هدف المدرسة الجامع <span class="mut sm">المرحلة ${k}</span></h3><div class="row sp"><b style="font-size:22px">${got} <span class="mut sm">من ${goal} ثمنًا</span></b><span class="pill">${(got/8).toFixed(1)} حزبًا</span></div><div class="bar" style="margin-top:8px;height:14px"><i style="width:${goal?Math.min(100,P(got/goal)):0}%;background:var(--gold)"></i></div><p class="mut sm" style="margin:8px 0 0">مجموع مقادير المنخرطين في ${L-1} أسبوعًا، ومن بلغ مقداره أسهم في فرحة الجميع.</p></div>
+ <div class="c"><h3>حجم المدرسة <span class="pill">${n} منخرطًا نشطًا</span></h3><p style="margin:0">${size}</p><div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,n/24*100)}%"></i></div><div class="row sp mut sm"><span>12</span><span>18</span><span>24: تنقسم</span></div></div>
+ <div class="c"><h3>سلّم الغياب في المرحلة</h3>${A.filter(m=>ladder(m).step).map(m=>{const l=ladder(m);return`<div class="li">${av(m.name)}<div class="grow"><b>${esc(m.name)}</b><div class="sm" style="color:var(--r)">${STEP[l.step]}</div></div><span class="pill r">الخطوة ${l.step}</span></div>`}).join('')||empty('لا أحد في السلّم، بارك الله في مدرستكم.')}</div>
+ <details class="c" ${UI.hc?'open':''}><summary data-act="hcopen">بطاقة الصحة <span class="pill" style="margin-inline-start:8px">${hn}/12 · ${path[0]}</span></summary><p class="mut sm">تُملأ أول كل مرحلة لكل مدرسة ليست خضراء، وفي زيارة الأحمر.</p>
+ ${HC.map(([t,l])=>`<b class="sm">${t}</b>${l.map(x=>{const i=q++;return`<label class="ck"><input type="checkbox" data-act="hc" data-x="${i}" ${hc[i]?'checked':''}>${i+1}. ${x}</label>`}).join('')}`).join('')}
+ <div class="note" style="margin:8px 0 0"><b>المسار: ${path[0]}.</b> ${path[1]}${!f3&&hn>4?'، لأن الحضور أساس كل شيء':''}.</div></details>`};
+V.s_mem=()=>{const M=mems(),st=D.users.filter(u=>u.school===WHO.school&&u.code!==WHO.code);
+ return`<div class="c"><h3>المنخرطون <span class="pill">${M.filter(m=>m.status==='نشط').length} نشط</span></h3><button class="btn" data-act="medit" data-x="">أضف منخرطًا</button>
+ ${M.map(m=>`<div class="li">${av(m.name)}<div class="grow"><b>${esc(m.name)}</b><div class="mut sm">${lvl(num(m.amount))} · ${num(m.amount)} أثمان · رفيقه ${esc(byId(m.rafiq)?.name||'—')}${m.status!=='نشط'?' · '+esc(m.status):''}</div></div><button class="btn sm ghost" data-act="medit" data-x="${m.id}">تعديل</button></div>`).join('')}</div>
+ <div class="c"><h3>فريق المدرسة</h3>${st.map(u=>`<div class="li">${av(u.name)}<div class="grow"><b>${esc(u.name)}</b><div class="mut sm">${RN[u.role]} · <span class="code" style="font-size:13px;padding:2px 6px">${esc(u.code)}</span></div></div>${share(u.name,u.code)}</div>`).join('')||empty('أضف المحفّظ ومسؤول المتابعة ليدخلا برمزيهما.')}
+ <div class="two" style="margin-top:10px"><input class="t" id="sn" placeholder="الاسم"><select class="t" id="sr"><option value="h">المحفّظ أو مساعده</option><option value="f">مسؤول المتابعة</option></select></div><button class="btn ghost" style="margin-top:8px" data-act="addstaff">أضف إلى الفريق</button></div>`};
+function memForm(m){m=m||{amount:4,status:'نشط',old:0,joined:iso(TODAY)};const others=mems().filter(x=>x.id!==m.id&&x.status!=='متوقف');
+ sheet(`<h3 style="margin-bottom:6px">${m.id?'تعديل '+esc(m.name):'منخرط جديد'}</h3><p class="mut sm" style="margin:0">من العقد المكتوب (الورقة 4).</p>
+ <label class="f" for="fn">الاسم</label><input class="t" id="fn" value="${esc(m.name||'')}"><label class="f" for="fp">الهاتف</label><input class="t" id="fp" inputmode="tel" value="${esc(m.phone||'')}" style="direction:ltr;text-align:right">
+ <div class="two"><div><label class="f" for="fa">المقدار الأسبوعي</label><select class="t" id="fa">${[2,3,4,5,6,7,8,10,12].map(a=>`<option value="${a}" ${num(m.amount)===a?'selected':''}>${a} أثمان · ${lvl(a)}</option>`).join('')}</select></div>
+ <div><label class="f" for="fo">المحفوظ قبل «مَدَد» (أحزاب)</label><input class="t" id="fo" type="number" inputmode="decimal" min="0" max="60" value="${num(m.old)/8}"></div></div>
+ <label class="f" for="fr">الرفيق</label><select class="t" id="fr"><option value="">—</option>${others.map(x=>`<option value="${x.id}" ${m.rafiq===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
+ <div class="two"><div><label class="f" for="fs">الحالة</label><select class="t" id="fs">${['نشط','مجمَّد','متوقف'].map(s=>`<option ${m.status===s?'selected':''}>${s}</option>`).join('')}</select></div><div><label class="f" for="fj">تاريخ الانخراط</label><input class="t" id="fj" type="date" value="${esc(String(m.joined||'').slice(0,10))}"></div></div>
+ <p class="mut sm">الهدف السنوي نحو <b id="fg">${goalH(num(m.amount)).toFixed(1)}</b> حزبًا، ويأتي أسبوع الإتقان بعد كل 5 أحزاب.</p>
+ ${m.code?`<div class="row sp" style="margin:6px 0"><span>رمز دخوله <span class="code">${esc(m.code)}</span></span>${share(m.name,m.code)}</div>`:''}
+ <button class="btn" data-act="msave" data-x="${m.id||''}">احفظ</button>`)}
+V.s_sched=()=>{const ms=meets();return`<div class="c"><h3>جدول السنة <span class="mut sm">لقاءان في الشهر، والرباط</span></h3>
+ <div class="two"><input class="t" id="md" type="date" value="${iso(TODAY)}"><select class="t" id="mt"><option>لقاء</option><option>رباط</option></select></div><button class="btn" style="margin-top:8px" data-act="addmeet">أضف الموعد</button>
+ <button class="btn ghost" style="margin-top:8px" data-act="every2">أضف كل سبتين من التاريخ المختار حتى آخر الموسم</button></div>
+ <div class="c"><h3>المواعيد <span class="pill">${ms.length}</span></h3>${ms.map(x=>`<div class="li"><div class="av">${pd(x.date).getDate()}</div><div class="grow"><b>${x.type==='رباط'?'الرباط':'لقاء المدرسة'}</b><div class="mut sm">${DAYS[(pd(x.date).getDay()+6)%7]} ${fmt(pd(x.date))} ${pd(x.date).getFullYear()}</div></div>${pd(x.date)>=TODAY&&!D.att.some(a=>a.meeting===x.id)?`<button class="btn sm ghost" data-act="delmeet" data-x="${x.id}">حذف</button>`:'<span class="pill n">مضى</span>'}</div>`).join('')||empty('أضف مواعيد السنة ليُسجَّل الحضور ويُحسب.')}</div>`};
+V.s_req=()=>{const rq=D.reqs.filter(r=>r.school===WHO.school).sort((a,b)=>a.status==='pending'?-1:1);
+ return`<div class="c"><h3>طلبات تنتظر القرار <span class="pill">${rq.filter(x=>x.status==='pending').length}</span></h3>
+ ${rq.map(x=>{const m=byId(x.member);if(!m)return'';const l=ladder(m);const mt=D.meetings.find(t=>t.id===x.meeting);return`<div class="li" style="flex-wrap:wrap">${av(m.name)}<div class="grow"><b>${esc(m.name)} · ${esc(x.type)}</b><div class="mut sm">${esc(x.why)}${mt?' · '+fmt(pd(mt.date)):''}</div>${x.type==='عذر'?`<div class="sm">أعذاره في المرحلة: ${l.e} من 2${l.e>=2?' · الثالث يدخل السلّم كغياب أول':''}</div>`:'<div class="sm">يُحفظ مقعده، ولا يُحسب في الحضور ولا في السلّم</div>'}</div>
+ ${x.status==='pending'?`<button class="btn sm" data-act="rq" data-x="${x.id}" data-k="ok">قبول</button><button class="btn sm ghost" data-act="rq" data-x="${x.id}" data-k="no">اعتذار</button>`:`<span class="pill ${x.status==='ok'?'g':'n'}">${x.status==='ok'?'قُبل':'لم يُقبل'}</span>`}</div>`}).join('')||empty('لا طلبات.')}</div>
+ <div class="note">العذر يُبلَّغ به المشرف قبل بدء اللقاء، فيقبله مع المحفّظ. ومن غاب بعذر يعوّض ما فاته مع رفيقه خلال أسبوع.</div>`};
+V.s_card=()=>{if(SCH().created&&SCH().created.slice(0,7)>prevYM)return`<div class="c"><h3>بطاقة الشهر</h3>${empty('أول بطاقة لمدرستكم بطاقة شهر '+fmtYM(SCH().created.slice(0,7))+'، توقّعونها في الأيام الثلاثة الأولى من الشهر الذي يليه.')}</div>`;const done=D.cards.find(c=>c.id===WHO.school+'|'+prevYM),pv=cardFor(WHO.school,prevYM),c=done||pv,hist=D.cards.filter(x=>x.school===WHO.school).sort((a,b)=>a.month<b.month?1:-1);
+ return`<div class="c"><h3>بطاقة شهر ${fmtYM(prevYM)} <span class="mut sm">الورقة 8</span></h3>${three({att:num(c.att),amt:num(c.amt),q:num(c.q)})}
+ <div class="li" style="margin-top:10px"><span class="grow">أضعف الأرقام</span><b>${P(num(c.weak))}%</b></div><div class="li"><span class="grow">الإشارة</span>${pill(c.signal)}</div><div class="li"><span class="grow">مجال النجوم هذا الشهر</span>${stars(starR(num(c.weak)))}</div><div class="li"><span class="grow">الأحزاب الجديدة</span><b>${num(c.hizb)}</b></div>
+ <p class="mut sm">يعدّها مسؤول المتابعة مع المحفّظ، ويوقّعها المشرف ويرفعها إلى المنطقة في الأيام الثلاثة الأولى من الشهر.${training(WHO.school,prevYM)?' وهذا من شهري التدرّب: تُسجَّل الأرقام ولا تُلوَّن الإشارة.':''}</p>
+ ${done?`<button class="btn" disabled>وُقِّعت ورُفعت ${done.receivedAt?'واستلمتها المنطقة':'إلى المنطقة'}</button>`:`<button class="btn gold" data-act="sign">وقّع البطاقة وارفعها إلى المنطقة</button>`}</div>
+ <div class="c"><h3>البطاقات السابقة</h3>${hist.map(x=>`<div class="li"><b class="grow">${fmtYM(x.month)} ${x.month.slice(0,4)}</b><span class="mut sm">${P(num(x.weak))}%</span>${pill(x.signal)}</div>`).join('')||empty('لا بطاقات بعد.')}</div>`};
+// ═══════════ منسّق الجهة
+const COND=['مكان ثابت مضمون لسنة','محفّظ أهلٌ بسند أو إجازة أو تزكية','12 منخرطًا باستماراتهم','مشرف المدرسة معيَّن','جدول السنة: اللقاءات والرباط','اليوم التدريبي موعده محدّد'];
+V.j_new=()=>`<div class="c"><h3>ملف جاهزية مدرسة جديدة <span class="mut sm">الورقة 9</span></h3>
+ <label class="f" for="nn">اسم المدرسة (كلمة أو كلمتان، بمعنى قرآني)</label><input class="t" id="nn" placeholder="مثل: الهدى">
+ <label class="f" for="nm">المدرسة الأم</label><select class="t" id="nm"><option>—</option>${D.schools.map(x=>`<option>${esc(x.name)}</option>`).join('')}</select>
+ <label class="f" for="np">المكان</label><input class="t" id="np" value="بيت مناسب، مضمون لسنة كاملة">
+ <div class="two"><div><label class="f" for="nh">المحفّظ</label><input class="t" id="nh"></div><div><label class="f" for="ns">مشرف المدرسة</label><input class="t" id="ns"></div></div>
+ <label class="f" for="nc">عدد المنخرطين</label><input class="t" id="nc" type="number" inputmode="numeric" value="12" min="1">
+ <label class="f">شروط الانطلاق الستة</label>${COND.map((c,i)=>`<label class="ck"><input type="checkbox" class="cond">${i+1}. ${c}</label>`).join('')}
+ <button class="btn" style="margin-top:12px" data-act="file">ارفع الملف إلى المنطقة</button><p class="mut sm">يُرفع الملف باكتمال الشروط الستة.</p></div>`;
+const FSTEP=['رفعه منسّق الجهة','تحقّق منه المكلّف بمدد ورفعه إلى مجلس المنطقة','اعتمده مجلس المنطقة، وصورة إلى لجنة «مَدَد»','سُلِّم إلى مشرف المدرسة، وأُنشئت المدرسة في التطبيق'];
+const fileCard=(f,btn)=>{const sup=D.users.find(u=>u.role==='s'&&u.school===f.school);return`<div class="c"><h3>${esc(f.name)} <span class="pill ${num(f.step)>=2?'g':'y'}">${num(f.step)+1}/4</span></h3><div class="flow">${FSTEP.map((_,i)=>`<span class="${i<=num(f.step)?'on':''}"></span>`).join('')}</div><p style="margin:4px 0">${FSTEP[num(f.step)]}</p>
+ <div class="mut sm">منطقة ${esc(zname(f.zone))} · المدرسة الأم: ${esc(f.mother)} · المحفّظ: ${esc(f.hf)} · المشرف: ${esc(f.sup)} · ${esc(f.cnt)} منخرطًا</div>
+ ${sup?`<div class="row sp" style="margin-top:8px"><span class="sm">رمز المشرف <span class="code" style="font-size:15px">${esc(sup.code)}</span></span>${share(sup.name,sup.code)}</div>`:''}${btn||''}</div>`};
+V.j_track=()=>D.files.map(f=>fileCard(f)).join('')||`<div class="c">${empty('لا ملفات بعد.')}</div>`;
+// ═══════════ المنطقة
+const zsel=()=>WHO.role==='p'?`<div class="seg">${D.zones.map(z=>`<button class="${UI.zone===z.id?'on':''}" data-act="zone" data-x="${z.id}">${esc(z.name)}</button>`).join('')}</div>`:'';
+const zid=()=>WHO.role==='p'?UI.zone:WHO.zone;
+V.z_schools=()=>{const l=schoolsV(zid());return zsel()+(l.map(x=>{const s=x.card?x.card.signal:'n',sup=D.users.find(u=>u.role==='s'&&u.school===x.id);return`<div class="c"><div class="row sp"><div><b>${esc(x.name)}</b><div>${stars(x.stars)} <span class="mut sm">${x.size} منخرطًا</span></div></div>${pill(s)}</div>
+ ${x.card?`<div class="kpi" style="margin:10px 0">${['الحضور','المقدار','الجودة'].map((t,i)=>`<div><b style="color:${gcol(cv(x.card)[i])}">${P(cv(x.card)[i])}%</b><span>${t}</span></div>`).join('')}</div><p class="sm" style="margin:0"><b>بطاقة ${fmtYM(x.card.month)} · ما تفعله المنطقة:</b> ${ACT[s]}</p>`:`<p class="sm" style="margin:8px 0 0;color:var(--y)">لم تصل بطاقة بعد، فاتصل بالمشرف اتصالًا ودّيًّا.</p>`}
+ ${sup?`<div class="row sp" style="margin-top:8px"><span class="mut sm">المشرف ${esc(sup.name)} · <span class="code" style="font-size:13px;padding:2px 6px">${esc(sup.code)}</span></span>${share(sup.name,sup.code)}</div>`:''}</div>`}).join('')||`<div class="c">${empty('لا مدارس في هذه المنطقة بعد.')}</div>`)};
+V.z_cards=()=>{const l=schoolsV(zid());return zsel()+`<div class="c"><h3>بطاقات ${fmtYM(prevYM)}</h3>${l.map(x=>{const c=D.cards.find(k=>k.id===x.id+'|'+prevYM);return`<div class="li">${av(x.name.replace('مدرسة ',''))}<div class="grow"><b>${esc(x.name)}</b><div class="mut sm">${c?(c.receivedAt?'استُلمت وأُدخلت في ملف المتابعة':'وصلت، تنتظر الاستلام'):'لم تصل بعد'}</div></div>${c?(c.receivedAt?pill(c.signal):`<button class="btn sm" data-act="recv" data-x="${c.id}">استلمت</button>`):'<span class="pill y">تنتظر</span>'}</div>`}).join('')||empty('لا مدارس.')}</div><button class="btn ghost" data-act="csv" data-x="zone">نزّل ملف متابعة المنطقة</button>`};
+V.z_ready=()=>{const l=D.files.filter(f=>f.zone===zid());const B=['تحقّقت، أرفعه إلى مجلس المنطقة','اعتماد مجلس المنطقة','سُلِّم إلى مشرف المدرسة: أنشئ المدرسة ورمز مشرفها'];
+ return zsel()+(l.map(f=>fileCard(f,num(f.step)<3?`<button class="btn ${num(f.step)===1?'gold':''}" style="margin-top:10px" data-act="fstep" data-x="${f.id}">${B[num(f.step)]}</button>`:'')).join('')||`<div class="c">${empty('لا ملفات في هذه المنطقة.')}</div>`)};
+V.z_rank=()=>{const l=rank(schoolsV(zid()));return zsel()+`<div class="c"><h3>ترتيب الشهر في المنطقة</h3>${l.map((x,i)=>`<div class="li">${av(i+1,i===0&&x.card)}<div class="grow"><b>${esc(x.name)}</b><div>${stars(x.stars)}</div></div><b>${x.card?P(num(x.card.weak))+'%':'—'}</b></div>`).join('')||empty('لا مدارس.')}<p class="mut sm">يُرتَّب بأضعف الأرقام الثلاثة. وتكرّم المنطقة أولى مدارسها في كل مرحلة.</p></div>`};
+// ═══════════ الإقليم
+V.p_ov=()=>{const l=schoolsV(null),mem=l.reduce((s,x)=>s+x.size,0),hzt=l.reduce((s,x)=>s+x.hzt,0),cnt={g:0,y:0,r:0,n:0};l.forEach(x=>cnt[x.card?x.card.signal:'n']++);
+ const tot=l.length||1;let a0=0;const arcs=['g','y','r','n'].map(k=>{const f=cnt[k]/tot,a1=a0+f*Math.PI*2,R=62,c=80;const p=f>=1?`<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="${SIGC[k]}" stroke-width="22"/>`:f?`<path d="M${c+R*Math.sin(a0)} ${c-R*Math.cos(a0)}A${R} ${R} 0 ${f>.5?1:0} 1 ${c+R*Math.sin(a1)} ${c-R*Math.cos(a1)}" fill="none" stroke="${SIGC[k]}" stroke-width="22"/>`:'';a0=a1;return p}).join('');
+ const zs=D.zones.map(z=>{const s=l.filter(x=>x.zone===z.id);return{z:z.name,n:s.length,m:s.reduce((a,x)=>a+x.size,0),h:s.reduce((a,x)=>a+x.hzt,0)}});const mx=Math.max(1,...zs.map(z=>z.h));
+ return`<div class="c hero"><h3 style="color:#fff;font:700 22px Amiri,serif">الإقليم في موسمه</h3><div class="kpi">${[[l.length,'مدرسة'],[mem,'منخرطًا'],[hzt,'حزبًا جديدًا']].map(([v,t])=>`<div style="background:#ffffff14"><b style="color:#E7D38C">${v}</b><span style="color:#C3D9CC">${t}</span></div>`).join('')}</div></div>
+ <div class="c"><h3>إشارات آخر بطاقة</h3><div class="row"><svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="توزيع الإشارات">${arcs}<text x="80" y="78" text-anchor="middle" font-size="30" font-weight="800" fill="currentColor" font-family="Noto Kufi Arabic">${l.length}</text><text x="80" y="102" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7" font-family="Noto Kufi Arabic">مدرسة</text></svg>
+ <div class="grow">${['g','y','r','n'].map(k=>`<div class="row sp" style="padding:4px 0"><span>${pill(k)}</span><b>${cnt[k]}</b></div>`).join('')}</div></div></div>
+ <div class="c"><h3>المناطق: الأحزاب الجديدة</h3>${zs.map(z=>`<div style="margin-bottom:10px"><div class="row sp sm"><b>${esc(z.z)}</b><span class="mut">${z.n} مدارس · ${z.m} منخرطًا · <b style="color:var(--g)">${z.h}</b> حزبًا</span></div><div class="bar" style="height:12px"><i style="width:${z.h/mx*100}%"></i></div></div>`).join('')||empty('أضف المناطق من «الإعداد».')}</div>`};
+V.p_rank=()=>{const l=rank(schoolsV(null));if(!l.length)return`<div class="c">${empty('لا مدارس بعد.')}</div>`;return`<div class="c hero"><div class="mut sm">مرشّحة «مدرسة الإقليم المتميزة» إلى الآن</div><h2 style="font:700 26px Amiri,serif;color:#E7D38C">${esc(l[0].name)}</h2><div class="mut sm">منطقة ${esc(zname(l[0].zone))} · تُتوَّج في آخر السنة</div></div>
+ <div class="c"><h3>ترتيب الشهر في الإقليم</h3>${l.map((x,i)=>`<div class="li">${av(i+1,i<3&&x.card)}<div class="grow"><b>${esc(x.name)}</b><div class="mut sm">${esc(zname(x.zone))} · ${stars(x.stars)}</div></div>${x.card?pill(x.card.signal):'<span class="pill n">بلا بطاقة</span>'}</div>`).join('')}</div>`};
+V.p_setup=()=>{const st=D.users.filter(u=>['p','z','j','s'].includes(u.role));
+ return`<div class="c"><h3>الموسم</h3><label class="f" for="cs">بداية الموسم (يوم إثنين)</label><input class="t" id="cs" type="date" value="${esc(D.cfg.season)}">
+ <label class="f" for="cp">بدايات المراحل، مفصولة بفاصلة</label><input class="t" id="cp" value="${esc(D.cfg.phases||'')}" style="direction:ltr"><button class="btn ghost" style="margin-top:8px" data-act="cfg">احفظ الموسم</button></div>
+ <div class="c"><h3>المناطق <span class="pill">${D.zones.length}</span></h3>${D.zones.map(z=>`<div class="li"><b class="grow">${esc(z.name)}</b><span class="mut sm">${D.schools.filter(s=>s.zone===z.id).length} مدارس</span></div>`).join('')}
+ <div class="two" style="margin-top:8px"><input class="t" id="zn" placeholder="اسم المنطقة"><button class="btn" data-act="addzone">أضف</button></div></div>
+ <div class="c"><h3>المدارس <span class="pill">${D.schools.length}</span></h3><p class="mut sm" style="margin-top:0">المدرسة الجديدة تدخل من ملف الجاهزية، وهنا تُضاف المدارس القائمة.</p>
+ <input class="t" id="an" placeholder="اسم المدرسة"><div class="two" style="margin-top:8px"><select class="t" id="az">${D.zones.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('')}</select><input class="t" id="ac" type="date" value="${iso(TODAY)}" aria-label="تاريخ الانطلاق"></div>
+ <input class="t" id="as" placeholder="اسم مشرف المدرسة" style="margin-top:8px"><button class="btn" style="margin-top:8px" data-act="addschool">أضف المدرسة ورمز مشرفها</button></div>
+ <div class="c"><h3>المسؤولون ورموزهم</h3>${st.map(u=>`<div class="li">${av(u.name)}<div class="grow"><b>${esc(u.name)}</b><div class="mut sm">${RN[u.role]}${u.zone?' · '+esc(zname(u.zone)):''}${u.school?' · '+esc(SCH(u.school).name):''} · <span class="code" style="font-size:13px;padding:2px 6px">${esc(u.code)}</span></div></div>${share(u.name,u.code)}</div>`).join('')}
+ <input class="t" id="un" placeholder="الاسم" style="margin-top:10px"><div class="two" style="margin-top:8px"><select class="t" id="ur"><option value="z">المكلّف بمدد في المنطقة</option><option value="j">منسّق الجهة</option><option value="p">لجنة «مَدَد»</option></select><select class="t" id="uz">${D.zones.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join('')}</select></div>
+ <button class="btn ghost" style="margin-top:8px" data-act="adduser">أضف المسؤول وأعطه رمزه</button></div>`};
+V.p_exp=()=>`<div class="c"><h3>التقارير بضغطة واحدة</h3><p class="mut sm" style="margin-top:0">ملفات CSV تُفتح في الإكسل وجوجل شيتس.${LIVE?' والقاعدة كلها حاضرة في جدول Google الذي تُدار منه.':''}</p>
+ ${[['prov','ملف ترتيب الإقليم','كل المدارس بأرقامها وإشاراتها ونجومها'],['zone','ملف متابعة المنطقة','مدارس المنطقة المختارة وما تفعله المنطقة']].map(([k,t,d])=>`<div class="li"><div class="av">${ico('file',18)}</div><div class="grow"><b>${t}</b><div class="mut sm">${d}</div></div><button class="btn sm" data-act="csv" data-x="${k}" aria-label="نزّل ${t}">${ico('down',16)}</button></div>`).join('')}</div>${zsel()}`;
+
+// ═══════════ التصدير
+let DL=null;if(!LIVE)(async()=>{try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(e){}})();
+function csvOf(k){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';let H,R,n;
+ if(k==='sheet'){const w=UI.wk||CUR();H=SHH;R=sheetRows(w);n=SCH().name+' - الأسبوع '+w}
+ else{const l=k==='zone'?schoolsV(zid()):rank(schoolsV(null));H=['المدرسة','المنطقة','المنخرطون','الشهر','الحضور %','بلوغ المقدار %','الجودة %','أضعف رقم %','الإشارة','النجوم','ما تفعله المنطقة'];
+  R=l.map(x=>{const s=x.card?x.card.signal:'n';return[x.name,zname(x.zone),x.size,x.card?fmtYM(x.card.month):'',...(x.card?cv(x.card).map(P):['','','']),x.card?P(num(x.card.weak)):'',SIGT[s],num(x.stars)||1,ACT[s]]});n=k==='zone'?'متابعة منطقة '+zname(zid()):'ترتيب الإقليم'}
+ return{name:'مدد - '+n+'.csv',data:'﻿'+[H,...R].map(r=>r.map(q).join(',')).join('\r\n')}}
+async function exportCsv(k){const f=csvOf(k);
+ if(DL){try{await DL.save({filename:f.name,data:f.data});toast('جُهّز الملف');return}catch(e){}}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.data],{type:'text/csv;charset=utf-8'}));a.download=f.name;document.body.append(a);a.click();a.remove();if(LIVE){toast('نُزّل الملف');return}}catch(e){}
+ try{await navigator.clipboard.writeText(f.data);toast('نُسخ الجدول، فالصقه في الإكسل')}catch(e){toast('التنزيل غير متاح هنا')}}
+
+// ═══════════ الأفعال
+const myWeek=()=>{const m=ME(),c=CUR();return wk(m.id,c)||{id:m.id+'|'+c,member:m.id,school:m.school,w:c,n:0,it:0,ok:0,days:'',pil:'',note:'',sentAt:''}};
+const A={
+ async login(){const c=val('lc').trim().toUpperCase();if(!c)return;CODE=c;busy(true);try{const r=await call('load',{});ls.set('madad-code',c);D=r;WHO=r.who;render()}catch(e){toast(e.message||'تعذّر الدخول')}finally{busy(false)}},
+ me(){if(!LIVE)return sheet(`<h3 style="margin-bottom:12px">ادخل بصفة</h3>${DEMO_P.map(([r,i])=>`<button class="rl ${WHO.role===r?'on':''}" data-act="persona" data-x="${r}"><i style="background:${RC[r]}">${RI[r]}</i><span><b>${RN[r]}</b><div class="mut sm">${i}</div></span></button>`).join('')}<button class="btn ghost" style="margin-top:6px" data-act="reset">أعد البيانات التجريبية إلى أولها</button>`);
+  sheet(`<h3>${esc(WHO.name)}</h3><p class="mut">${RN[WHO.role]}</p><button class="btn ghost" data-act="refresh">حدّث البيانات</button><button class="btn" style="margin-top:8px;background:var(--r)" data-act="logout">خروج</button>`)},
+ async refresh(){closeSheet();busy(true);try{await reload();toast('حُدِّثت البيانات')}finally{busy(false)}},
+ logout(){ls.del('madad-code');CODE='';WHO=null;D=null;closeSheet();render()},
+ persona(e){WHO=demoWho(e.dataset.x);UI.tab=null;UI.zone=null;closeSheet();render();scrollTo(0,0)},
+ reset(){D=seed();WHO=demoWho('m');UI.tab=null;closeSheet();toast('عادت البيانات إلى أولها');render()},
+ tab(e){UI.tab=e.dataset.x;render();scrollTo(0,0)},
+ async day(e){const x=myWeek(),d=lst(x.days),i=+e.dataset.x,k=d.indexOf(i);k<0?d.push(i):d.splice(k,1);const nt=document.getElementById('note');await put([{t:'weeks',row:{...x,days:d.join(','),note:nt?nt.value:x.note}}]);render()},
+ n(e){UI.n=Math.max(0,Math.min(16,UI.n+ +e.dataset.x));document.getElementById('nv').textContent=UI.n},
+ async send(){const x=myWeek(),it=hz(ME()).itq;await put([{t:'weeks',row:{...x,n:it?0:UI.n,it:it?1:0,pil:[...document.querySelectorAll('.pil:checked')].map(c=>c.value).join(','),note:val('note'),sentAt:new Date().toISOString()}}]);toast('أُرسلت حصيلتك، تقبّل الله منك');render()},
+ async unsend(){await put([{t:'weeks',row:{...myWeek(),sentAt:''}}]);render()},
+ async remind(e){await put([{t:'logs',row:{id:'تذكير|'+CUR()+'|'+e.dataset.x,school:WHO.school,member:e.dataset.x,type:'تذكير',ts:new Date().toISOString()}}]);toast('سُجّل التذكير، فأرسله برفق');render()},
+ async call(e){await put([{t:'logs',row:{id:'اتصال|'+CUR()+'|'+e.dataset.x,school:WHO.school,member:e.dataset.x,type:'اتصال',ts:new Date().toISOString()}}]);render()},
+ async niya(){await put([{t:'members',row:{...ME(),niya:val('niya')}}]);toast('حُفظت نيّاتك، جدّدها الله لك')},
+ excuse(){const nm=nextMeet(WHO.school);sheet(`<h3>أبلّغ بعذر قبل ${nm.type==='رباط'?'الرباط':'لقاء'} ${fmt(pd(nm.date))}</h3><p class="mut sm">يقبله المشرف مع المحفّظ، وحدّه لقاءان في المرحلة، ولك منها ${2-ladder(ME()).e}. ومن علم أن عذره يمنعه لقاءين متتاليين فأكثر طلب التجميد.</p><label class="f" for="et">نوع الطلب</label><select class="t" id="et"><option>عذر</option><option>تجميد</option></select><label class="f" for="ew">العذر</label><select class="t" id="ew"><option>مرض</option><option>وفاة قريب</option><option>سفر اضطراري</option><option>امتحان</option><option>ظرف طويل</option></select><button class="btn" style="margin-top:12px" data-act="sendex">أرسل إلى المشرف</button>`)},
+ async sendex(){const nm=nextMeet(WHO.school);await put([{t:'reqs',row:{id:uid('q'),member:WHO.member,school:WHO.school,type:val('et'),why:val('ew'),meeting:nm.id,status:'pending',ts:new Date().toISOString()}}]);closeSheet();toast('بلغ طلبك المشرف، يسّر الله أمرك')},
+ adj(e){const x=D.weeks.find(w=>w.id===e.dataset.x);UI.adj[x.id]=Math.max(0,Math.min(16,(UI.adj[x.id]??num(x.n))+ +e.dataset.d));render()},
+ async ok(e){const x=D.weeks.find(w=>w.id===e.dataset.x);await put([{t:'weeks',row:{...x,n:+x.it?0:(UI.adj[x.id]??num(x.n)),ok:1}}]);toast('أُجيزت حصيلة '+(byId(x.member)?.name||''));render()},
+ async okall(){const c=CUR(),l=D.weeks.filter(x=>x.school===WHO.school&&x.sentAt&&!+x.ok&&+x.w<=c);await put(l.map(x=>({t:'weeks',row:{...x,n:+x.it?0:(UI.adj[x.id]??num(x.n)),ok:1}})));toast('أُجيزت الحصائل كلها');render()},
+ pickmeet(e){UI.meet=e.value;render()},
+ async att(e){const mt=curMeet(),m=byId(e.dataset.x),k=e.dataset.k,b=ladder(m,phaseOf(pd(mt.date))).step,cur=attOf(mt.id,m.id);
+  await put([{t:'att',row:{id:mt.id+'|'+m.id,meeting:mt.id,member:m.id,school:WHO.school,code:cur===k?'':k}}]);const a=ladder(m,phaseOf(pd(mt.date))).step;if(a>b)toast(m.name+': '+STEP[a]);render()},
+ async allp(){const mt=curMeet();await put(act().filter(m=>!attOf(mt.id,m.id)).map(m=>({t:'att',row:{id:mt.id+'|'+m.id,meeting:mt.id,member:m.id,school:WHO.school,code:'P'}})));toast('سُجّل الحضور');render()},
+ async grade(e){const m=byId(e.dataset.x);await put([{t:'tests',row:{id:m.id+'|m|'+thisYM,member:m.id,school:WHO.school,kind:'m',month:thisYM,w:CUR(),grade:e.dataset.k,date:iso(TODAY)}}]);render()},
+ async stn(e){const m=byId(e.dataset.x),g=e.dataset.k;await put([{t:'tests',row:{id:m.id+'|s|'+CUR(),member:m.id,school:WHO.school,kind:'s',month:thisYM,w:CUR(),grade:g,date:iso(TODAY)}}]);toast(g==='m'||g==='j'?'اجتاز '+m.name+' المحطة، يُختم له ويُنادى باسمه':m.name+' يراجع ما ضعف فيه، ثم يعيد المحطة');render()},
+ wk(e){UI.wk=+e.dataset.x;render()},
+ async rq(e){const x=D.reqs.find(r=>r.id===e.dataset.x),st=e.dataset.k,items=[{t:'reqs',row:{...x,status:st}}];
+  if(st==='ok'){const m=byId(x.member);if(x.type==='تجميد')items.push({t:'members',row:{...m,status:'مجمَّد'}});else if(x.meeting)items.push({t:'att',row:{id:x.meeting+'|'+m.id,meeting:x.meeting,member:m.id,school:WHO.school,code:'E'}})}
+  await put(items);render()},
+ async sign(){const c=cardFor(WHO.school,prevYM),s=SCH(),r=starR(c.weak),cur=num(s.stars)||1,dir=c.signal==='n'?0:Math.sign(r-cur);let stars=cur,trend=num(s.trend);if(dir&&trend===dir){stars+=dir;trend=0}else trend=dir;c.stars=stars;
+  await put([{t:'cards',row:c},{t:'schools',row:{...s,stars,trend}}]);toast('وُقّعت البطاقة ورُفعت إلى المكلّف بمدد');render()},
+ hcopen(e){UI.hc=!e.closest('details').open},
+ async hc(e){let h={};try{h=JSON.parse(SCH().hc||'{}')}catch(x){}h[e.dataset.x]=e.checked;UI.hc=true;await put([{t:'schools',row:{...SCH(),hc:JSON.stringify(h)}}]);render()},
+ medit(e){memForm(byId(e.dataset.x))},
+ async msave(e){const old=byId(e.dataset.x)||{},name=val('fn').trim();if(!name)return toast('اكتب الاسم');
+  const row={...old,id:old.id||uid('m'),school:WHO.school,name,phone:val('fp').trim(),amount:+val('fa'),old:Math.round(num(val('fo'))*8),rafiq:val('fr'),status:val('fs'),joined:val('fj')||iso(TODAY),code:old.code||'',niya:old.niya||''};
+  const items=[{t:'members',row}];const rf=byId(row.rafiq);if(rf&&rf.rafiq!==row.id)items.push({t:'members',row:{...rf,rafiq:row.id}});
+  const [saved]=await put(items);toast(old.id?'حُفظ التعديل':'أُضيف '+name);UI.tab='mem';render();if(!old.id)memForm(byId(saved.id))},
+ async addstaff(){const n=val('sn').trim();if(!n)return toast('اكتب الاسم');await put([{t:'users',row:{code:'',name:n,role:val('sr'),school:WHO.school,zone:SCH().zone,phone:''}}]);toast('أُضيف '+n+' ورمزه ظاهر أمامه');render()},
+ async addmeet(){const d=val('md');if(!d)return;await put([{t:'meetings',row:{id:uid('t'),school:WHO.school,date:d,type:val('mt')}}]);render()},
+ async every2(){const d=pd(val('md')),end=new Date(season().getTime()+364*864e5),items=[];for(let x=new Date(d);x<=end;x.setDate(x.getDate()+14)){const s=iso(x);if(!meets().some(m=>m.date===s))items.push({t:'meetings',row:{id:uid('t')+items.length,school:WHO.school,date:s,type:'لقاء'}})}
+  if(!items.length)return;await put(items);toast('أُضيف '+items.length+' موعدًا');render()},
+ async delmeet(e){await del('meetings',e.dataset.x);render()},
+ async file(){const n=val('nn').trim().replace(/^مدرسة\s*/,''),c=[...document.querySelectorAll('.cond')].every(x=>x.checked);
+  if(!n||n.split(/\s+/).length>2)return toast('اكتب اسمًا من كلمة أو كلمتين');if(!c)return toast('يُرفع الملف باكتمال الشروط الستة');
+  await put([{t:'files',row:{id:uid('f'),name:'مدرسة '+n,mother:val('nm'),zone:WHO.zone,place:val('np'),hf:val('nh')||'—',sup:val('ns')||'—',cnt:+val('nc')||12,step:0,school:'',created:iso(TODAY)}}]);UI.tab='track';toast('رُفع الملف إلى المكلّف بمدد');render()},
+ zone(e){UI.zone=e.dataset.x;render()},
+ async fstep(e){const f=D.files.find(x=>x.id===e.dataset.x),step=num(f.step)+1,items=[];let row={...f,step};
+  if(step===3){const sid=uid('s');items.push({t:'schools',row:{id:sid,name:f.name,zone:f.zone,mother:f.mother,stars:1,trend:0,hc:'',created:iso(TODAY)}});items.push({t:'users',row:{code:'',name:f.sup,role:'s',school:sid,zone:f.zone,phone:''}});row.school=sid}
+  items.unshift({t:'files',row});await put(items);toast(FSTEP[step]);render()},
+ async recv(e){const c=D.cards.find(x=>x.id===e.dataset.x);await put([{t:'cards',row:{...c,receivedAt:iso(TODAY)}}]);render()},
+ async cfg(){const s=val('cs');if(!s)return;await put([{t:'cfg',row:{k:'season',v:s}},{t:'cfg',row:{k:'phases',v:val('cp').replace(/\s/g,'')||s}}]);toast('حُفظ الموسم');render()},
+ async addzone(){const n=val('zn').trim();if(!n)return;await put([{t:'zones',row:{id:uid('z'),name:n}}]);render()},
+ async addschool(){const n=val('an').trim().replace(/^مدرسة\s*/,'');if(!n)return toast('اكتب اسم المدرسة');const sid=uid('s'),z=val('az');
+  await put([{t:'schools',row:{id:sid,name:'مدرسة '+n,zone:z,mother:'',stars:1,trend:0,hc:'',created:val('ac')||iso(TODAY)}},{t:'users',row:{code:'',name:val('as').trim()||'مشرف مدرسة '+n,role:'s',school:sid,zone:z,phone:''}}]);toast('أُضيفت المدرسة ورمز مشرفها');render()},
+ async adduser(){const n=val('un').trim();if(!n)return toast('اكتب الاسم');const r=val('ur');await put([{t:'users',row:{code:'',name:n,role:r,school:'',zone:r==='p'?'':val('uz'),phone:''}}]);render()},
+ csv(e){exportCsv(e.dataset.x)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;const f=A[b.dataset.act];if(!f)return;if(b.type!=='checkbox'&&b.tagName!=='SUMMARY')e.preventDefault();Promise.resolve(f(b)).catch(()=>{})});
+document.addEventListener('change',e=>{const b=e.target.closest('select[data-act]');if(b)A[b.dataset.act](b)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lc')A.login()});
+
+// ═══════════ البيانات التجريبية
+const DEMO_P=[['m','حصيلته، وزاده، ورحلته، ورفيقه'],['h','الإجازة، والحضور، والاختبار والمحطات'],['f','ليلة الأحد، وورقة المدرسة'],['s','المنخرطون، والجدول، والطلبات، والبطاقة'],['j','ملفات الجاهزية للمدارس الجديدة'],['z','المدارس، والبطاقات، والجاهزية، والترتيب'],['p','الإقليم، والإعداد، والتقارير']];
+function demoWho(r){const u=D.users.find(u=>u.role===r)||{};if(r==='m'){const m=D.members[0];return{role:'m',name:m.name,member:m.id,school:m.school,zone:'z0',code:m.code}}return{role:r,name:u.name,school:u.school||'',zone:u.zone||'',code:u.code}}
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function seed(){const r=rng(7);
+ D={cfg:{season:'2026-09-07',phases:'2026-09-07,2026-12-07,2027-03-08,2027-06-07',url:''},zones:[],schools:[],users:[],members:[],weeks:[],meetings:[],att:[],tests:[],reqs:[],cards:[],files:[],logs:[]};
+ ['الحي المحمدي','عين السبع','المحمدية','سيدي البرنوصي'].forEach((n,i)=>D.zones.push({id:'z'+i,name:n}));
+ const SC=[['الهدى',0],['الفرقان',0],['النور',0],['البيان',1],['الرحمة',1],['التبيان',1],['الذكر',2],['البصائر',2],['الصراط',3],['الإحسان',3]];
+ SC.forEach(([n,z],i)=>D.schools.push({id:'s'+i,name:'مدرسة '+n,zone:'z'+z,mother:'',stars:i?1+Math.floor(r()*4):3,trend:0,hc:i?'':'{"0":true,"1":true,"3":true,"5":true,"6":true,"9":true,"10":true,"11":true}',created:'2025-10-01',size:12+Math.floor(r()*10),hz:Math.round(40+r()*90)}));
+ D.users.push({code:'HADI01',name:'عبد الله',role:'h',school:'s0',zone:'z0'},{code:'TABI01',name:'خالد',role:'f',school:'s0',zone:'z0'},{code:'SUPR01',name:'هشام',role:'s',school:'s0',zone:'z0'},{code:'JIHA01',name:'رشيد',role:'j',school:'',zone:'z0'},{code:'ZONE01',name:'مصطفى',role:'z',school:'',zone:'z0'},{code:'LAJN01',name:'نبيل',role:'p',school:'',zone:''});
+ SC.slice(1).forEach(([n],i)=>D.users.push({code:'SUP'+(i+2).toString().padStart(3,'0'),name:'مشرف '+n,role:'s',school:'s'+(i+1),zone:D.schools[i+1].zone}));
+ const N=['يوسف','أمين','إلياس','بلال','حمزة','أنس','عمر','زكرياء','إدريس','سفيان','مهدي','أيوب','رضا','طه','ياسين','عثمان'],AM=[4,5,2,4,3,4,5,6,4,3,4,2,5,4,3,8];
+ N.forEach((n,i)=>D.members.push({id:'m'+i,school:'s0',name:n,phone:'',amount:AM[i],old:i?Math.floor(r()*12)*8:24,rafiq:'m'+(i%2?i-1:i+1),status:i===14?'مجمَّد':'نشط',joined:'2026-09-07',code:'MEM'+String(i).padStart(3,'0'),niya:''}));
+ for(let x=pd('2026-09-12');x<=new Date(TODAY.getTime()+60*864e5);x.setDate(x.getDate()+14))D.meetings.push({id:'t'+iso(x),school:'s0',date:iso(x),type:'لقاء'});
+ const c=CUR();
+ D.members.forEach((m,i)=>{let since=Math.floor(r()*20),itq=false;
+  for(let w=1;w<c;w++){const id=m.id+'|'+w;if(i===14&&w>=c-3)continue;
+   if(itq){D.weeks.push({id,member:m.id,school:'s0',w,n:0,it:1,ok:1,days:'0,1,2,3,4,5,6',pil:'1,2,3',note:'',sentAt:'x'});itq=false;D.tests.push({id:m.id+'|s|'+w,member:m.id,school:'s0',kind:'s',month:ymOf(wkStart(w)),w,grade:r()<.7?'m':'j',date:''});since-=40;continue}
+   const x=r(),a=m.amount,n=x<.78?a:x<.93?Math.max(0,a-1-Math.floor(r()*2)):0;if(x>.97)continue;
+   D.weeks.push({id,member:m.id,school:'s0',w,n,it:0,ok:1,days:n?'0,1,2,3,4'+(r()<.6?',5':''):'0,2',pil:n?'0,1,2,3':'1',note:'',sentAt:'x'});since+=n;if(since>=40)itq=true}
+  if(i>0&&i<10&&i!==3)D.weeks.push({id:m.id+'|'+c,member:m.id,school:'s0',w:c,n:itq?0:(r()<.85?m.amount:m.amount-1),it:itq?1:0,ok:0,days:'0,1,2',pil:'0,1,2',note:'',sentAt:new Date().toISOString()});
+  held('s0').forEach((t,k)=>{if(i===14&&k>=held('s0').length-1)return;const x=r();D.att.push({id:t.id+'|'+m.id,meeting:t.id,member:m.id,school:'s0',code:x<.84?'P':x<.91?'L':x<.96?'E':'A'})});
+  const months=[...new Set(held('s0').map(t=>t.date.slice(0,7)))];months.forEach(ym=>{const ms=held('s0').filter(t=>t.date.slice(0,7)===ym),all=meets('s0').filter(t=>t.date.slice(0,7)===ym);const mine=all[i%2]||all[0];if(i===14||!ms.some(t=>t.id===mine.id))return;const x=r();D.tests.push({id:m.id+'|m|'+ym,member:m.id,school:'s0',kind:'m',month:ym,w:0,grade:x<.45?'m':x<.82?'j':x<.95?'r':'t',date:mine.date})})});
+ const nm=nextMeet('s0');D.reqs.push({id:'q1',member:'m9',school:'s0',type:'عذر',why:'سفر اضطراري للعمل',meeting:nm.id,status:'pending',ts:''},{id:'q2',member:'m11',school:'s0',type:'تجميد',why:'عملية جراحية، يغيب نحو شهر',meeting:nm.id,status:'pending',ts:''});
+ SC.slice(1).forEach(([n,z],i)=>{if(i===4)return;const b=.55+r()*.4,f=()=>Math.min(.99,Math.max(.4,b+(r()-.5)*.22)),v=[f(),f(),f()],s=D.schools[i+1];D.cards.push({id:s.id+'|'+prevYM,school:s.id,zone:s.zone,month:prevYM,att:v[0],amt:v[1],q:v[2],tested:1,weak:Math.min(...v),signal:sigOf(v,1,0),stars:s.stars,hizb:0,members:s.size,signedAt:'',receivedAt:i%3?iso(TODAY):''})});
+ const p2=ymOf(new Date(TODAY.getFullYear(),TODAY.getMonth()-2,1)),hc=cardFor('s0',p2);hc.receivedAt=iso(TODAY);hc.stars=3;D.cards.push(hc);
+ D.files.push({id:'f1',name:'مدرسة الميزان',mother:'مدرسة البيان',zone:'z1',place:'بيت مناسب، مضمون لسنة كاملة',hf:'محمد',sup:'عبد الرحيم',cnt:13,step:1,school:'',created:''},{id:'f2',name:'مدرسة اليقين',mother:'—',zone:'z0',place:'بيت مناسب، مضمون لسنة كاملة',hf:'سعيد',sup:'هشام',cnt:12,step:0,school:'',created:''});
+ return D}
+
+// ═══════════ الانطلاق
+(async()=>{
+ if(LIVE){CODE=ls.get('madad-code')||'';if(!CODE){render();return}busy(true);try{const r=await call('load',{});D=r;WHO=r.who}catch(e){ls.del('madad-code');CODE=''}finally{busy(false)}render();return}
+ let s=null;try{s=JSON.parse(ls.get('madad-demo-v2'))}catch(e){}
+ if(s&&s.D&&s.v===2){D=s.D;WHO=s.WHO}else{D=seed();WHO=demoWho('m')}
+ render()})();
+}
+</script>
+</body>
+</html>
